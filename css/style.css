@@ -1,0 +1,725 @@
+/* ================================================================
+   APEX GARAGE — style.css
+   Futuristic dark UI with neon cyan accents
+   Author: Apex Garage Techathon Project
+================================================================ */
+
+/* ── CSS VARIABLES (Change these to reskin the whole site) ── */
+:root {
+  --neon-cyan: #00f5ff;
+  --neon-blue: #0080ff;
+  --neon-purple: #a855f7;
+  --dark-bg: #050810;
+  --dark-surface: #0a0f1e;
+  --dark-panel: rgba(5, 12, 30, 0.92);
+  --metal-light: #b0bec5;
+  --metal-dark: #37474f;
+  --text-primary: #e8f4f8;
+  --text-secondary: #7aa5b8;
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --panel-width: 380px;
+  --transition-fast: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── RESET & BASE ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  /* scroll-behavior is handled by GSAP, not native scroll */
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--dark-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none; /* We use a custom cursor */
+}
+
+/* ── CUSTOM CURSOR ── */
+body::after {
+  content: '';
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s;
+  z-index: 9999;
+  mix-blend-mode: screen;
+  /* Position is set by JS */
+  top: var(--cursor-y, 50%);
+  left: var(--cursor-x, 50%);
+}
+
+/* ================================================================
+   LOADING SCREEN
+================================================================ */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--dark-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--text-primary);
+  text-shadow: 0 0 30px var(--neon-cyan);
+}
+
+.loader-logo span {
+  color: var(--neon-cyan);
+}
+
+.loader-bar-track {
+  width: 280px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loader-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--neon-cyan);
+  transition: width 0.3s ease;
+}
+
+.loader-text {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--text-secondary);
+  animation: blink 1.2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ================================================================
+   SHUTTER DOOR
+================================================================ */
+#shutterWrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none; /* Clicks pass through once open */
+  overflow: hidden;
+}
+
+/* When shutter is "open" (class added by JS), disable pointer events */
+#shutterWrapper.open {
+  pointer-events: none;
+}
+
+#shutter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* The shutter slats are injected here by JavaScript */
+}
+
+/* Each horizontal slat of the shutter door */
+.shutter-slat {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+
+  /* Metallic gradient — looks like industrial metal panels */
+  background: linear-gradient(
+    180deg,
+    #1a1f2e 0%,
+    #0d1117 30%,
+    #1a1f2e 50%,
+    #0d1117 70%,
+    #0a0d14 100%
+  );
+
+  /* Horizontal line between slats */
+  border-bottom: 1px solid rgba(0, 245, 255, 0.15);
+
+  /* Subtle shine effect */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Metal texture lines inside each slat */
+.shutter-slat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 60px,
+    rgba(0,245,255,0.02) 60px,
+    rgba(0,245,255,0.02) 61px
+  );
+}
+
+/* Neon glow line at the bottom of the shutter */
+.shutter-slat:last-child {
+  border-bottom: 2px solid var(--neon-cyan);
+  box-shadow: 0 0 20px var(--neon-cyan), 0 0 60px rgba(0,245,255,0.3);
+}
+
+/* Logo centered on the shutter */
+.shutter-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.shutter-logo-text {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 900;
+  letter-spacing: 0.4em;
+  color: var(--text-primary);
+  text-shadow:
+    0 0 20px var(--neon-cyan),
+    0 0 60px rgba(0,245,255,0.4),
+    0 0 100px rgba(0,245,255,0.2);
+  line-height: 1;
+}
+
+.shutter-logo-text span {
+  color: var(--neon-cyan);
+  display: block;
+  font-size: 0.5em;
+  letter-spacing: 0.8em;
+  margin-top: 0.3em;
+}
+
+.shutter-logo-sub {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.5em;
+  color: var(--text-secondary);
+  margin-top: 1.5rem;
+}
+
+/* Animated scroll arrows */
+.scroll-hint {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.scroll-arrow {
+  width: 16px;
+  height: 16px;
+  border-right: 2px solid var(--neon-cyan);
+  border-bottom: 2px solid var(--neon-cyan);
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: arrowFade 1.5s infinite;
+}
+
+.scroll-arrow:nth-child(1) { animation-delay: 0s; }
+.scroll-arrow:nth-child(2) { animation-delay: 0.3s; }
+.scroll-arrow:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes arrowFade {
+  0% { opacity: 0; transform: rotate(45deg) translate(-4px, -4px); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(45deg) translate(4px, 4px); }
+}
+
+/* ================================================================
+   MAIN CANVAS (Three.js renders here)
+================================================================ */
+#garageCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 1;
+  display: block;
+}
+
+/* ================================================================
+   SCROLL CONTAINER
+   This tall div provides scrollable height.
+   The 3D scene doesn't actually scroll — the camera moves instead.
+================================================================ */
+#scrollContainer {
+  position: relative;
+  height: 600vh; /* 600% of viewport height = lots of scroll space */
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ================================================================
+   HUD — HEADS UP DISPLAY
+================================================================ */
+#hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2rem 2.5rem;
+  opacity: 0; /* Hidden until shutter opens */
+  transition: opacity 0.8s ease;
+
+  /* Subtle top gradient */
+  background: linear-gradient(180deg, rgba(5,8,16,0.8) 0%, transparent 100%);
+}
+
+#hud.visible {
+  opacity: 1;
+}
+
+.hud-brand {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--text-primary);
+}
+
+.hud-brand span {
+  color: var(--neon-cyan);
+}
+
+.hud-status {
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--neon-cyan);
+  margin-top: 0.3rem;
+  animation: statusPulse 2s infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.hud-tip {
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--text-secondary);
+  text-align: right;
+  margin-top: 0.6rem;
+}
+
+/* ================================================================
+   NAV DOTS (right side, one per car)
+================================================================ */
+#navDots {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+#navDots.visible {
+  opacity: 1;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(0,245,255,0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.nav-dot::after {
+  content: attr(data-label);
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nav-dot:hover::after,
+.nav-dot.active::after {
+  opacity: 1;
+}
+
+.nav-dot.active,
+.nav-dot:hover {
+  background: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px var(--neon-cyan);
+  transform: scale(1.3);
+}
+
+/* ================================================================
+   CAR INFO PANEL (slides in from right)
+================================================================ */
+.car-panel {
+  position: fixed;
+  top: 50%;
+  right: 2rem;
+  transform: translateY(-50%) translateX(0);
+  width: var(--panel-width);
+  z-index: 200;
+
+  /* Glassmorphism effect */
+  background: var(--dark-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 245, 255, 0.2);
+  border-radius: 16px;
+
+  padding: 2rem 1.8rem;
+  box-shadow:
+    0 0 40px rgba(0, 245, 255, 0.08),
+    0 25px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.6s ease;
+}
+
+.car-panel.hidden {
+  transform: translateY(-50%) translateX(calc(var(--panel-width) + 3rem));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Corner accent decoration */
+.car-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  border-radius: 2px;
+}
+
+/* Close button */
+.panel-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.panel-close:hover {
+  background: rgba(0,245,255,0.1);
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+/* Car number badge */
+.panel-badge {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: rgba(0,245,255,0.07);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+  user-select: none;
+}
+
+/* Car title */
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--text-primary);
+  line-height: 1.1;
+  text-shadow: 0 0 20px rgba(0,245,255,0.3);
+}
+
+.panel-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--neon-cyan);
+  margin-top: 0.4rem;
+  text-transform: uppercase;
+}
+
+/* Divider */
+.panel-divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--neon-cyan), transparent);
+  margin: 1.2rem 0;
+  opacity: 0.4;
+}
+
+/* Specs 2×2 grid */
+.panel-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.spec-box {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(0,245,255,0.1);
+  border-radius: 8px;
+  padding: 0.8rem;
+  text-align: center;
+  transition: border-color 0.3s ease;
+}
+
+.spec-box:hover {
+  border-color: rgba(0,245,255,0.4);
+  background: rgba(0,245,255,0.04);
+}
+
+.spec-value {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  letter-spacing: 0.05em;
+}
+
+.spec-label {
+  font-family: var(--font-display);
+  font-size: 0.45rem;
+  letter-spacing: 0.25em;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+}
+
+/* Description */
+.panel-desc {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.2rem;
+}
+
+/* Color swatches */
+.panel-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.color-label {
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+  letter-spacing: 0.3em;
+  color: var(--text-secondary);
+}
+
+.color-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.color-dot:hover,
+.color-dot.selected {
+  transform: scale(1.2);
+  border-color: rgba(255,255,255,0.5);
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* ================================================================
+   CAR LABEL (floats above each car in 3D space — HTML overlay)
+================================================================ */
+.car-label {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  transition: opacity 0.3s ease;
+  z-index: 30;
+}
+
+.car-label-inner {
+  background: rgba(5, 12, 30, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0,245,255,0.3);
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--neon-cyan);
+  white-space: nowrap;
+  box-shadow: 0 0 15px rgba(0,245,255,0.2);
+}
+
+.car-label-inner::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 5px;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 5px var(--neon-cyan);
+}
+
+/* ================================================================
+   FLOOR SCANLINE EFFECT (decorative, CSS only)
+================================================================ */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0,0,0,0.03) 3px,
+    rgba(0,0,0,0.03) 4px
+  );
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.scanlines.visible {
+  opacity: 1;
+}
+
+/* ================================================================
+   RESPONSIVE ADJUSTMENTS
+================================================================ */
+@media (max-width: 768px) {
+  :root {
+    --panel-width: calc(100vw - 2rem);
+  }
+
+  .car-panel {
+    right: 1rem;
+    left: 1rem;
+    top: auto;
+    bottom: 1rem;
+    transform: translateY(0) translateX(0);
+    width: auto;
+  }
+
+  .car-panel.hidden {
+    transform: translateY(110%) translateX(0);
+  }
+
+  #navDots {
+    display: none;
+  }
+
+  .hud-tip {
+    display: none;
+  }
+}
+
+/* ================================================================
+   UTILITIES
+================================================================ */
+.glow-text {
+  text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px rgba(0,245,255,0.3);
+}
+
+/* Smooth click ripple on canvas */
+.click-ripple {
+  position: fixed;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple 0.6s ease-out forwards;
+  z-index: 9998;
+}
+
+@keyframes ripple {
+  to {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
